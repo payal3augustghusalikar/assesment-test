@@ -18,21 +18,21 @@ Each phase is a separate review point. Review and approve its scope and outputs 
 
 1. **Backend and data foundation** — synthetic case shape, relational persistence, typed API/workflow contracts, and workflow state.
 2. **AI agents and orchestration** — defined agent responsibilities, typed hand-offs, supervisor, autonomy modes, trace, outcomes, and failure handling.
-3. **Frontend** — case entry, workflow execution/approval interactions, findings, trace, and recommendation display.
+3. **Frontend** — case entry, workflow execution/approval interactions, findings, trace, and recommendation display. Implemented in Phase 3.
 4. **Verification and submission** — automated test, synthetic sample data, setup and environment example, README, and clear commits.
 
 The detailed phase plans are in [01-backend-and-data.md](01-backend-and-data.md), [02-ai-and-orchestration.md](02-ai-and-orchestration.md), [03-frontend.md](03-frontend.md), and [04-verification-and-submission.md](04-verification-and-submission.md).
 
 ## Cross-phase acceptance checklist
 
-- [ ] User can create, upload, or select a synthetic onboarding case using at least one agreed entry path (the required path(s) are an open decision; see below).
+- [x] User can create or select a synthetic onboarding case. Upload/import was not selected.
 - [ ] Case information covers customer profile, identity, address, employment/company, supporting documents, and basic risk indicators.
 - [ ] At least three specialised agents have explicit goals, inputs, outputs, and responsibilities.
 - [ ] Typed structured outputs pass between agents through a supervised workflow with controlled hand-offs and termination conditions.
 - [ ] Final recommendation is Approve, Reject, or Refer for manual review and includes its basis.
-- [ ] UI exposes execution trace, agent findings, and final outcome.
+- [x] UI exposes execution trace, agent findings, and final outcome.
 - [ ] Agent failure or incomplete output is handled without silently producing an unsupported decision.
-- [ ] Both autonomy modes are supported: human approval required and human review only on exception.
+- [x] Both autonomy modes are supported: human approval required and human review only on exception.
 - [ ] Recommendations are kept separate from executable actions.
 - [ ] Only synthetic data is used.
 - [ ] README, `.env.example`, setup instructions, synthetic sample data, database schema/seed (where applicable), and at least one meaningful automated test are included.

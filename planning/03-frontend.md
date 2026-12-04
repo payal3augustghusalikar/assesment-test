@@ -4,6 +4,14 @@
 
 Build the React/TypeScript interface for entering or selecting a synthetic case, observing the supervised review, and understanding its findings and final recommendation.
 
+## Phase 3 implementation
+
+- The frontend is a React/TypeScript Vite application.
+- Case selection loads backend cases; case creation captures each required case information group. Supporting document entries remain metadata only.
+- The review workspace allows either autonomy mode and shows details, specialist-agent findings, recommendation/basis, workflow status, and ordered trace.
+- Reviewer actions call the backend's guarded sign-off and manual-review completion endpoints.
+- Synthetic-only and recommendation-not-action notices are visible in the interface.
+
 ## Planned work
 
 1. Provide the case-entry path(s) agreed in Phase 1: create, upload, and/or select synthetic case data. Make clear that all displayed/sample information is synthetic.
@@ -20,9 +28,11 @@ Review case entry and presentation, trace/finding clarity, failure states, and b
 
 ## Acceptance criteria
 
-- Frontend uses React and TypeScript.
-- User can use the agreed synthetic case-entry path.
-- Required case details are visible.
-- The workflow trace, agent findings, final outcome, and recommendation basis are visible.
-- Failure/incomplete output and human approval/review states are represented.
-- The UI does not imply a recommendation has executed a banking action.
+- [x] Frontend uses React and TypeScript.
+- [x] User can create a case or select an existing synthetic case.
+- [x] Required case details are visible.
+- [x] The workflow trace, agent findings, final outcome, and recommendation basis are visible.
+- [x] Failure/incomplete output and human approval/review states are represented.
+- [x] The UI does not imply a recommendation has executed a banking action.
+
+Validation: `npm run build` and `npm run lint` passed. A browser smoke check loaded the seeded case, ran the review through the API proxy, displayed all four agent results and trace, and recorded a human approval.
