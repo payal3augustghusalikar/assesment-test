@@ -45,5 +45,16 @@ export const createReviewSchema = z.object({
   autonomyMode: z.enum(["human_approval_required", "human_review_on_exception"]),
 }).strict();
 
+export const reviewApprovalSchema = z.object({
+  approved: z.boolean(),
+  note: z.string().trim().max(500).optional(),
+}).strict();
+
+export const manualReviewCompletionSchema = z.object({
+  note: z.string().trim().max(500).optional(),
+}).strict();
+
 export type CreateOnboardingCaseBody = z.infer<typeof createOnboardingCaseSchema>;
 export type CreateReviewBody = z.infer<typeof createReviewSchema>;
+export type ReviewApprovalBody = z.infer<typeof reviewApprovalSchema>;
+export type ManualReviewCompletionBody = z.infer<typeof manualReviewCompletionSchema>;

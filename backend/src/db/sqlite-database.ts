@@ -81,11 +81,20 @@ const schema = `
     UNIQUE(review_id, sequence)
   );
 
+  CREATE TABLE IF NOT EXISTS human_review_events (
+    id TEXT PRIMARY KEY,
+    review_id TEXT NOT NULL REFERENCES review_workflows(id) ON DELETE CASCADE,
+    event_type TEXT NOT NULL CHECK (event_type IN ('recommendation_approved', 'manual_review_required', 'manual_review_completed')),
+    note TEXT,
+    occurred_at TEXT NOT NULL
+  );
+
   CREATE INDEX IF NOT EXISTS idx_supporting_documents_case_id ON supporting_documents(case_id);
   CREATE INDEX IF NOT EXISTS idx_risk_indicators_case_id ON risk_indicators(case_id);
   CREATE INDEX IF NOT EXISTS idx_review_workflows_case_id ON review_workflows(case_id);
   CREATE INDEX IF NOT EXISTS idx_agent_runs_review_id ON agent_runs(review_id);
   CREATE INDEX IF NOT EXISTS idx_review_trace_review_sequence ON review_trace(review_id, sequence);
+  CREATE INDEX IF NOT EXISTS idx_human_review_events_review_id ON human_review_events(review_id);
 `;
 
 export class SqliteDatabase {

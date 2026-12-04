@@ -105,10 +105,29 @@ export interface AgentFinding {
   evidence: string[];
 }
 
-export interface AgentOutput {
+export interface AgentOutputBase {
   summary: string;
   findings: AgentFinding[];
+  completion: "complete" | "incomplete";
 }
+
+export type AgentOutput =
+  | (AgentOutputBase & {
+      agent: "document_completeness";
+      details: { missingDocuments: string[] };
+    })
+  | (AgentOutputBase & {
+      agent: "identity_consistency";
+      details: { discrepancies: string[] };
+    })
+  | (AgentOutputBase & {
+      agent: "risk_indicator";
+      details: { assessedIndicators: number; highRiskCount: number };
+    })
+  | (AgentOutputBase & {
+      agent: "recommendation";
+      details: { outcome: RecommendationOutcome; basis: string[] };
+    });
 
 export interface AgentRun {
   id: string;
@@ -152,4 +171,8 @@ export interface ReviewWorkflow {
   agentRuns: AgentRun[];
   recommendation: FinalRecommendation | null;
   trace: ExecutionTraceEvent[];
+}
+
+export interface HumanReviewInput {
+  note?: string;
 }

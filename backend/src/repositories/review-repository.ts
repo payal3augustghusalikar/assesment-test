@@ -53,6 +53,104 @@ type TraceRow = {
 export class ReviewRepository {
   constructor(private readonly db: SqliteConnection) {}
 
+  setStatus(reviewId: string, status: ReviewStatus, message: string, eventType: string): void {
+    const timestamp = new Date().toISOString();
+    const update = this.db.transaction(() => {
+      this.db.prepare("UPDATE review_workflows SET status = ?, updated_at = ? WHERE id = ?")
+        .run(status, timestamp, reviewId);
+      this.appendTrace(reviewId, eventType, message, { status }, timestamp);
+    });
+    update();
+  }
+
+  startAgentRun(reviewId: string, agent: AgentKey, attempt: number, input: unknown): string {
+    const id = randomUUID();
+    const timestamp = new Date().toISOString();
+    const start = this.db.transaction(() => {
+      this.db.prepare(`
+        INSERT INTO agent_runs (id, review_id, agent_key, status, attempt, input_json, started_at)
+        VALUES (?, ?, ?, 'running', ?, ?, ?)
+      `).run(id, reviewId, agent, attempt, JSON.stringify(input), timestamp);
+      this.appendTrace(reviewId, "agent_started", `Agent ${agent} started (attempt ${attempt}).`, { agent, attempt }, timestamp);
+    });
+    start();
+    return id;
+  }
+
+  completeAgentRun(runId: string, reviewId: string, agent: AgentKey, output: AgentOutput): void {
+    const timestamp = new Date().toISOString();
+    const complete = this.db.transaction(() => {
+      this.db.prepare("UPDATE agent_runs SET status = 'succeeded', output_json = ?, completed_at = ? WHERE id = ?")
+        .run(JSON.stringify(output), timestamp, runId);
+      this.appendTrace(reviewId, "agent_completed", `Agent ${agent} completed successfully.`, {
+        agent,
+        findingCount: output.findings.length,
+        summary: output.summary,
+      }, timestamp);
+    });
+    complete();
+  }
+
+  failAgentRun(
+    runId: string,
+    reviewId: string,
+    agent: AgentKey,
+    status: "failed" | "incomplete",
+    error: string,
+    attempt: number,
+  ): void {
+    const timestamp = new Date().toISOString();
+    const fail = this.db.transaction(() => {
+      this.db.prepare("UPDATE agent_runs SET status = ?, error = ?, completed_at = ? WHERE id = ?")
+        .run(status, error, timestamp, runId);
+      this.appendTrace(reviewId, `agent_${status}`, `Agent ${agent} produced ${status} output on attempt ${attempt}.`, {
+        agent,
+        attempt,
+        error,
+      }, timestamp);
+    });
+    fail();
+  }
+
+  saveRecommendation(reviewId: string, outcome: RecommendationOutcome, basis: string[]): void {
+    const timestamp = new Date().toISOString();
+    const save = this.db.transaction(() => {
+      this.db.prepare(`
+        INSERT OR REPLACE INTO final_recommendations (review_id, outcome, basis_json, created_at)
+        VALUES (?, ?, ?, ?)
+      `).run(reviewId, outcome, JSON.stringify(basis), timestamp);
+      this.appendTrace(reviewId, "recommendation_created", `Recommendation generated: ${outcome}.`, {
+        outcome,
+        basis,
+      }, timestamp);
+    });
+    save();
+  }
+
+  recordHumanEvent(
+    reviewId: string,
+    eventType: "recommendation_approved" | "manual_review_required" | "manual_review_completed",
+    status: ReviewStatus,
+    note?: string,
+  ): void {
+    const timestamp = new Date().toISOString();
+    const message = eventType === "recommendation_approved"
+      ? "Human reviewer approved the recommendation; no banking action was executed."
+      : eventType === "manual_review_required"
+        ? "Human approval was not granted; workflow routed to manual review."
+        : "Human reviewer marked the manual review complete; no banking action was executed.";
+    const record = this.db.transaction(() => {
+      this.db.prepare(`
+        INSERT INTO human_review_events (id, review_id, event_type, note, occurred_at)
+        VALUES (?, ?, ?, ?, ?)
+      `).run(randomUUID(), reviewId, eventType, note ?? null, timestamp);
+      this.db.prepare("UPDATE review_workflows SET status = ?, updated_at = ? WHERE id = ?")
+        .run(status, timestamp, reviewId);
+      this.appendTrace(reviewId, eventType, message, note ? { note } : {}, timestamp);
+    });
+    record();
+  }
+
   create(input: CreateReviewInput): ReviewWorkflow {
     const id = randomUUID();
     const timestamp = new Date().toISOString();
@@ -143,5 +241,29 @@ export class ReviewRepository {
       recommendation: finalRecommendation,
       trace,
     };
+  }
+
+  private appendTrace(
+    reviewId: string,
+    eventType: string,
+    message: string,
+    metadata: Record<string, unknown>,
+    occurredAt: string,
+  ): void {
+    const sequenceRow = this.db.prepare(
+      "SELECT COALESCE(MAX(sequence), 0) + 1 AS next_sequence FROM review_trace WHERE review_id = ?",
+    ).get(reviewId) as { next_sequence: number };
+    this.db.prepare(`
+      INSERT INTO review_trace (id, review_id, sequence, event_type, message, metadata_json, occurred_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      randomUUID(),
+      reviewId,
+      sequenceRow.next_sequence,
+      eventType,
+      message,
+      JSON.stringify(metadata),
+      occurredAt,
+    );
   }
 }

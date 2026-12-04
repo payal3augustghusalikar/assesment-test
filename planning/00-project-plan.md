@@ -45,9 +45,9 @@ These are unspecified by the request and must be agreed or recorded as explicit 
 
 1. **Case entry:** Phase 1 supports creating a case and selecting seeded samples via list/retrieve API. File upload/import is not included because an upload format was not specified.
 2. **Database:** SQLite is selected for Phase 1.
-3. **AI implementation:** both a real LLM provider and a mock are permitted. Which should be used? If real, which provider/model and required environment variables?
-4. **Recommendation policy:** the permitted outcomes are named, but the criteria and precedence for them are not. What synthetic-case rules should agents use, and when should findings result in manual referral?
-5. **Autonomy gates:** the approval boundary for “human approval required” and the definition of an “exception” for “human review only on exception” are not defined. What precisely is being approved/reviewed? The system must not execute banking actions unless separately specified.
+3. **AI implementation:** resolved for Phase 2: deterministic mock agents; no provider/model credentials are used.
+4. **Recommendation policy:** resolved for the synthetic demo: missing case-listed documents, a configured identity/address country discrepancy, or any high-labelled risk indicator yields manual referral; otherwise recommend approval. No rejection rule was supplied, so automatic reject is not used.
+5. **Autonomy gates:** resolved for Phase 2: all recommendations wait for sign-off in human-approval mode; exception-only mode routes warning/critical findings or exhausted agent results to manual review. Reviewer actions update workflow/audit state only; no banking action is executed.
 6. **Supporting documents:** Phase 1 stores synthetic document metadata only. File upload/storage and document-content analysis were not specified and are not included.
 7. **Repository/session logistics:** the workspace already contains a Git repository. The request to create the repository at the beginning is therefore already satisfied at workspace level; screen sharing throughout is a session action for the candidate and cannot be performed by this coding assistant.
 

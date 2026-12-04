@@ -4,6 +4,7 @@ import { SqliteDatabase } from "./db/sqlite-database.js";
 import { CaseRepository } from "./repositories/case-repository.js";
 import { ReviewRepository } from "./repositories/review-repository.js";
 import { CaseService } from "./services/case-service.js";
+import { ReviewOrchestrator } from "./services/review-orchestrator.js";
 import { ReviewService } from "./services/review-service.js";
 
 const database = new SqliteDatabase();
@@ -15,7 +16,8 @@ if (seededCount > 0) {
 }
 
 const caseService = new CaseService(caseRepository);
-const reviewService = new ReviewService(caseRepository, reviewRepository);
+const reviewOrchestrator = new ReviewOrchestrator(caseRepository, reviewRepository);
+const reviewService = new ReviewService(caseRepository, reviewRepository, reviewOrchestrator);
 const app = createApp(caseService, reviewService);
 const port = Number(process.env.PORT ?? 4000);
 
