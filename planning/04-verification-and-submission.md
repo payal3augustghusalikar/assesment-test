@@ -4,6 +4,15 @@
 
 Verify the requested behavior and prepare the repository for review with source code, setup information, synthetic data, and an auditable implementation history.
 
+## Phase 4 completion
+
+- Added the repository README and backend `.env.example`.
+- Added a standalone synthetic onboarding case JSON sample.
+- Moved the SQLite schema into `backend/src/db/schema.sql` and added build copying so it is used in development and included with compiled output.
+- Enabled loading the backend's local `.env` file.
+- Confirmed four automated orchestration tests pass; backend typecheck/build and frontend build/lint pass.
+- Existing Git history contains separate backend foundation, orchestration, and frontend commits. No commit was created for these final submission docs/artifacts.
+
 ## Planned verification
 
 - Add at least one meaningful automated test. It should verify a core requirement such as supervisor hand-off/termination, recommendation behavior from synthetic typed findings, or safe handling of an agent failure/incomplete result. Select the specific test with the implementation and agreed recommendation policy.
@@ -38,4 +47,4 @@ Document future considerations rather than adding them as unrequested implementa
 
 ## Final review gate
 
-Check the repository against the cross-phase acceptance checklist in [00-project-plan.md](00-project-plan.md). Report completed functionality, known limitations, unresolved assumptions, and actual AI tools used. Screen sharing is to be handled by the candidate during the exercise; the current workspace already has a Git repository.
+Check the repository against the cross-phase acceptance checklist in [00-project-plan.md](00-project-plan.md). Report completed functionality, known limitations, and actual AI tools used. The remaining known requirement limitation is that no automatic `Reject` rule was specified; the recommendation agent therefore emits Approve or Refer for manual review under the agreed synthetic demo policy. Screen sharing is to be handled by the candidate during the exercise; the current workspace already has a Git repository.

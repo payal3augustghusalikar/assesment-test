@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { createApp } from "./app.js";
 import { seedSyntheticCases } from "./db/seed-synthetic-cases.js";
 import { SqliteDatabase } from "./db/sqlite-database.js";

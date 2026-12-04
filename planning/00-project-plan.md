@@ -2,13 +2,13 @@
 
 ## Purpose and scope
 
-Plan a full-stack application that reviews **synthetic** banking-onboarding cases through a supervised workflow of specialised AI agents and presents an explainable consolidated recommendation. This document plans only the requested product and submission requirements; it does not select unprovided business rules, vendors, or infrastructure.
+The project is a full-stack application that reviews **synthetic** banking-onboarding cases through a supervised workflow of specialised AI agents and presents an explainable consolidated recommendation. This plan tracks the requested product and submission requirements and records choices confirmed during implementation.
 
 ## Required stack and permitted choices
 
 - Frontend: React with TypeScript.
 - Backend: Node.js with TypeScript.
-- Persistence: a relational database (the specific database is not yet selected).
+- Persistence: SQLite relational database.
 - Agent coordination: an orchestration framework or a custom TypeScript implementation.
 - AI: an LLM provider or a mocked implementation.
 
@@ -19,25 +19,25 @@ Each phase is a separate review point. Review and approve its scope and outputs 
 1. **Backend and data foundation** — synthetic case shape, relational persistence, typed API/workflow contracts, and workflow state.
 2. **AI agents and orchestration** — defined agent responsibilities, typed hand-offs, supervisor, autonomy modes, trace, outcomes, and failure handling.
 3. **Frontend** — case entry, workflow execution/approval interactions, findings, trace, and recommendation display. Implemented in Phase 3.
-4. **Verification and submission** — automated test, synthetic sample data, setup and environment example, README, and clear commits.
+4. **Verification and submission** — automated test, synthetic sample data, setup and environment example, README, and clear commits. Submission artifacts and validation completed in Phase 4.
 
 The detailed phase plans are in [01-backend-and-data.md](01-backend-and-data.md), [02-ai-and-orchestration.md](02-ai-and-orchestration.md), [03-frontend.md](03-frontend.md), and [04-verification-and-submission.md](04-verification-and-submission.md).
 
 ## Cross-phase acceptance checklist
 
 - [x] User can create or select a synthetic onboarding case. Upload/import was not selected.
-- [ ] Case information covers customer profile, identity, address, employment/company, supporting documents, and basic risk indicators.
-- [ ] At least three specialised agents have explicit goals, inputs, outputs, and responsibilities.
-- [ ] Typed structured outputs pass between agents through a supervised workflow with controlled hand-offs and termination conditions.
-- [ ] Final recommendation is Approve, Reject, or Refer for manual review and includes its basis.
+- [x] Case information covers customer profile, identity, address, employment/company, supporting documents, and basic risk indicators.
+- [x] At least three specialised agents have explicit goals, inputs, outputs, and responsibilities.
+- [x] Typed structured outputs pass between agents through a supervised workflow with controlled hand-offs and termination conditions.
+- [x] Final recommendation uses the applicable approved demo outcomes and includes its basis. Reject is represented in the contract but no mock rule is configured to produce it.
 - [x] UI exposes execution trace, agent findings, and final outcome.
-- [ ] Agent failure or incomplete output is handled without silently producing an unsupported decision.
+- [x] Agent failure or incomplete output is handled without silently producing an unsupported decision.
 - [x] Both autonomy modes are supported: human approval required and human review only on exception.
-- [ ] Recommendations are kept separate from executable actions.
-- [ ] Only synthetic data is used.
-- [ ] README, `.env.example`, setup instructions, synthetic sample data, database schema/seed (where applicable), and at least one meaningful automated test are included.
-- [ ] README covers architecture, responsibilities, workflow, assumptions, completed functionality, limitations, security, productionisation, safe autonomy progression, and AI-tool/decision disclosure.
-- [ ] Commit history is clear.
+- [x] Recommendations are kept separate from executable actions.
+- [x] Only synthetic data is used.
+- [x] README, backend `.env.example`, setup instructions, synthetic sample data, database schema/seed, and meaningful automated tests are included.
+- [x] README covers architecture, responsibilities, workflow, assumptions, completed functionality, limitations, security, productionisation, safe autonomy progression, and AI-tool/decision disclosure.
+- [x] Commit history contains phase-focused commits; no new commit is created by the Phase 4 documentation update.
 
 ## Concerns to resolve before implementation
 

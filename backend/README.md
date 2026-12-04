@@ -7,8 +7,9 @@ Node.js/TypeScript API and SQLite data foundation for synthetic onboarding cases
 Requires Node.js 20 or newer and npm.
 
 1. From this directory, install dependencies with `npm install`.
-2. Start the development API with `npm run dev`.
-3. The server listens on `http://localhost:4000`; the first start creates `data/onboarding.sqlite` and seeds one synthetic case.
+2. Copy `.env.example` to `.env` if you want to configure the local port/database path. Defaults work without a `.env` file.
+3. Start the development API with `npm run dev`.
+4. The server listens on `http://localhost:4000`; the first start creates `data/onboarding.sqlite` and seeds one synthetic case.
 
 Optional environment variables: `PORT` (defaults to `4000`) and `DATABASE_PATH` (defaults to `./data/onboarding.sqlite`, relative to the backend working directory).
 
@@ -39,6 +40,6 @@ These are synthetic demonstration rules, not banking policy or real-world identi
 
 ## Data and safety
 
-The SQLite schema is created by the backend on startup. It stores case profile/details and related supporting-document and risk-indicator rows, plus review state, agent-run records, final recommendation, and ordered trace records. Seed values are synthetic labels and references only; no real customer data is included.
+The SQLite schema in `src/db/schema.sql` is created by the backend on startup. The build copies it beside compiled output. It stores case profile/details and related supporting-document and risk-indicator rows, plus review state, agent-run records, final recommendation, ordered trace, and human-review records. Seed values are synthetic labels and references only; a standalone sample is in `../sample-data/synthetic-onboarding-cases.json`.
 
 This assessment backend is a local synthetic-data demonstration. It has no authentication or authorization, and reviewer endpoints are not protected; do not expose it to a network or use real customer/banking data. Production use would require an approved identity/access model, secure configuration, policy governance, and independent validation before any action could be considered.
